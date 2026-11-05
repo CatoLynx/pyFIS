@@ -17,6 +17,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import math
 
+from ..utils.printing import debug_message_verbose
+
+
 class IBISProtocol:
     """
     All the logic related to the IBIS protocol
@@ -104,10 +107,9 @@ class IBISProtocol:
         
         if self.debug:
             action = "Received" if receive else "Sending"
-            telegram_debug = "\n".join("{:02X} {}".format(
-                byte, self._printable(byte)) for byte in telegram)
-            print("{} telegram:\n".format(action))
-            print(telegram_debug)
+            telegram_debug = debug_message_verbose(telegram, readable_ascii=True, readable_ctrl=False)
+            print("{} telegram:".format(action))
+            print(telegram_debug + "\n")
     
     def process_special_characters(self, telegram):
         """

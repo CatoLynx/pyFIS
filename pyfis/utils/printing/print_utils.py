@@ -42,5 +42,41 @@ def debug_hex(message, readable_ascii = False, readable_ctrl = False):
         elif readable_ascii and byte not in range(0, 32) and byte != 127:
             result.append(chr(byte))
         else:
-            result.append("{:02X}".format(byte))
+            result.append(f"{byte:02X}")
     return " ".join(result)
+
+def debug_message_verbose(message, readable_ascii = False, readable_ctrl = False):
+    """
+    Debug a message, printing it out as readable as possible,
+    with a hex representation below.
+    Also print it out in a copyable form, at least if it's printable.
+    """
+
+    CTRL_CHARS = {
+        0x02: "STX",
+        0x03: "ETX",
+        0x04: "EOT",
+        0x05: "ENQ",
+        0x10: "DLE",
+        0x15: "NAK",
+        0x17: "ETB"
+    }
+
+    readable_chars = []
+    readable_chars_compact = []
+    hex_chars = []
+    for byte in message:
+        hex_byte = f"{byte:02X}"
+        if readable_ctrl and byte in CTRL_CHARS:
+            readable_chars.append(CTRL_CHARS[byte])
+            readable_chars_compact.append(CTRL_CHARS[byte])
+            hex_chars.append(f"{hex_byte:^3}")
+        elif readable_ascii and byte not in range(0, 32) and byte != 127:
+            readable_chars.append(f"{chr(byte):>2}")
+            readable_chars_compact.append(chr(byte))
+            hex_chars.append(hex_byte)
+        else:
+            readable_chars.append(f"<{byte:02X}>")
+            readable_chars_compact.append(f"<{byte:02X}>")
+            hex_chars.append(f"{hex_byte:^4}")
+    return "".join(readable_chars_compact) + "\n" + " ".join(readable_chars) + "\n" + " ".join(hex_chars)
