@@ -20,4 +20,5 @@ from .dummy_serial import DummySerialPort
 from .micropython_serial import MicropythonSerialPort
 from .serial import SerialPort
 from .tcp_serial import TcpSerialPort
+from .http_serial import HttpSerialPort
 from .serial_utils import *
