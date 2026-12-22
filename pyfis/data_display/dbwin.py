@@ -258,6 +258,18 @@ class DbWinDisplay:
             self.CMD_END_COMMAND
         ])
         return self.send_message(message)
+
+    def set_datetime(self, dt):
+        """
+        Set both device time and date.
+        
+        dt: A datetime object
+        """
+
+        status = self.set_time(dt.time())
+        if not status:
+            return status
+        return self.set_date(dt.date())
     
     def set_dim_time(self, start_time, end_time):
         """
