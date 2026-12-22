@@ -46,7 +46,7 @@ class DbWinDisplay:
     
     def __init__(self, port, address, baudrate = 9600, bytesize = 8, parity = 'N',
                  stopbits = 1, timeout = 2.0, exclusive = True, debug = False,
-                 ignore_checksum = False, encoding = "cp437"):
+                 ignore_checksum = False, encoding_errors = "replace", encoding = "cp437"):
         """
         port:
         The serial port to use for communication
@@ -68,6 +68,7 @@ class DbWinDisplay:
         self.debug = debug
         self.address = address
         self.ignore_checksum = ignore_checksum
+        self.encoding_errors = encoding_errors
         self.encoding = encoding
         self.command_collection_active = False
         self.current_payload = bytearray()
@@ -166,7 +167,7 @@ class DbWinDisplay:
             0x30 + display_time,
             0x3A
         ])
-        message += text.encode(self.encoding)
+        message += text.encode(self.encoding, errors=self.encoding_errors)
         message.append(self.CMD_END_COMMAND)
         return self.send_message(message)
     
