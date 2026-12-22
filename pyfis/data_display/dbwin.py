@@ -19,7 +19,7 @@ from ..utils.serial import ensure_serial_port
 from ..utils.printing import debug_message_verbose
 
 
-class DBWIN:
+class DbWinDisplay:
     CMD_TEXT_DISABLE_ALL_PAGES = 0x01
     CMD_TEXT = 0x02
     CMD_END_COMMAND = 0x03
@@ -95,6 +95,13 @@ class DBWIN:
         self.command_collection_active = False
         return self.send_message(self.current_payload)
     
+    def read_response(self):
+        # Returns True on ACK, False on NACK, and None on malformed answer
+        data = self.device.read(4)
+        if len(data) < 4:
+            return None
+        return (data[2] == 0x06)
+    
     def send_message(self, message):
         if self.command_collection_active:
             self.current_payload += message
@@ -120,6 +127,9 @@ class DBWIN:
         raw_message.append(self.CMD_END_COMM)
         self.debug_message(raw_message)
         self.device.write(raw_message)
+        
+        # Read response
+        return self.read_response()
     
     def clear_memory(self):
         """
