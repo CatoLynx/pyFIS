@@ -45,7 +45,8 @@ class DbWinDisplay:
     FONT_SCRIPT = 0x33
     
     def __init__(self, port, address, baudrate = 9600, bytesize = 8, parity = 'N',
-                 stopbits = 1, timeout = 2.0, exclusive = True, debug = False, ignore_checksum = False):
+                 stopbits = 1, timeout = 2.0, exclusive = True, debug = False,
+                 ignore_checksum = False, encoding = "cp437"):
         """
         port:
         The serial port to use for communication
@@ -67,6 +68,7 @@ class DbWinDisplay:
         self.debug = debug
         self.address = address
         self.ignore_checksum = ignore_checksum
+        self.encoding = encoding
         self.command_collection_active = False
         self.current_payload = bytearray()
     
@@ -97,7 +99,8 @@ class DbWinDisplay:
     
     def read_response(self):
         # Returns True on ACK, False on NACK, and None on malformed answer
-        data = self.device.read(4)
+        data = self.device.read(5) # Spec says 4 but my display keeps sending 5...
+        self.debug_message(data, receive=True)
         if len(data) < 4:
             return None
         return (data[2] == 0x06)
@@ -163,7 +166,7 @@ class DbWinDisplay:
             0x30 + display_time,
             0x3A
         ])
-        message += text.encode('iso-8859-1') # TODO: Probably not the right one
+        message += text.encode(self.encoding)
         message.append(self.CMD_END_COMMAND)
         return self.send_message(message)
     
