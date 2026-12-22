@@ -29,12 +29,12 @@ class HttpSerialPort(BaseSerialPort):
     and a /rx endpoint the provides Base64 encoded received data via GET
     """
     
-    def __init__(self, base_url):
+    def __init__(self, base_url, read_timeout = 1.0):
         """
         base_url: The base URL exposing /tx and /rx endpoints, without trailing slash
         """
         self.base_url = base_url
-        self.rx_buffer = bytearray()
+        self.read_timeout = read_timeout
     
     def open(self):
         pass
@@ -50,16 +50,10 @@ class HttpSerialPort(BaseSerialPort):
         return len(data)
 
     def read(self, length):
-        while True:
-            resp = requests.get(self.base_url + "/rx")
-            if resp.status_code != 200:
-                return None
-            self.rx_buffer += base64.b64decode(resp.text)
-            if len(self.rx_buffer) >= length:
-                break
-            time.sleep(0.1)
-        data = self.rx_buffer[:length]
-        self.rx_buffer = self.rx_buffer[length:]
+        resp = requests.get(self.base_url + "/rx", params={'len': length, 'timeout': int(self.read_timeout * 1000)})
+        if resp.status_code != 200:
+            return None
+        data = base64.b64decode(resp.text)
         return data
 
     def inWaiting(self):
