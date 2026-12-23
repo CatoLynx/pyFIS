@@ -18,6 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import base64
 import requests
 import time
+from requests.auth import HTTPBasicAuth
 from .base_serial import BaseSerialPort
 
 
@@ -29,12 +30,19 @@ class HttpSerialPort(BaseSerialPort):
     and a /rx endpoint the provides Base64 encoded received data via GET
     """
     
-    def __init__(self, base_url, read_timeout = 1.0):
+    def __init__(self, base_url, read_timeout = 1.0, auth_user = None, auth_pw = None):
         """
         base_url: The base URL exposing /tx and /rx endpoints, without trailing slash
+        read_timeout: Read timeout in seconds (float)
+        auth_user: Optional HTTP Basic auth username
+        auth_pw: Optional HTTP Basic auth password
         """
         self.base_url = base_url
         self.read_timeout = read_timeout
+        if auth_user and auth_pw:
+            self.auth = HTTPBasicAuth(auth_user, auth_pw)
+        else:
+            self.auth = None
     
     def open(self):
         pass
@@ -44,13 +52,13 @@ class HttpSerialPort(BaseSerialPort):
 
     def write(self, data):
         payload = base64.b64encode(data)
-        resp = requests.post(self.base_url + "/tx", data=payload)
+        resp = requests.post(self.base_url + "/tx", data=payload, auth=self.auth)
         if resp.status_code != 200:
             return None
         return len(data)
 
     def read(self, length):
-        resp = requests.get(self.base_url + "/rx", params={'len': length, 'timeout': int(self.read_timeout * 1000)})
+        resp = requests.get(self.base_url + "/rx", params={'len': length, 'timeout': int(self.read_timeout * 1000)}, auth=self.auth)
         if resp.status_code != 200:
             return None
         data = base64.b64decode(resp.text)
